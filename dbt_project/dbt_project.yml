@@ -1,0 +1,27 @@
+name: 'ltv_prediction_project'
+version: '1.0.0'
+config-version: 2
+
+profile: 'ltv_prediction_project'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"  
+clean-targets:         
+  - "target"
+  - "dbt_packages"
+
+# This configures how dbt models will be built.
+models:
+  ltv_prediction_project:
+    staging:
+      +materialized: view
+      +schema: staging # Creates a 'staging' schema in Postgres
+    marts:
+      +materialized: table
+      +schema: analytics # Creates an 'analytics' schema in Postgres

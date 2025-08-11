@@ -1,0 +1,12 @@
+ltv_prediction_project:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: postgres # The service name from docker-compose.yml
+      user: admin
+      password: password
+      port: 5432
+      dbname: ltv_db
+      schema: raw_data # This is the default schema dbt will look in
+      threads: 1

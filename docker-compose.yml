@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database Service
+  postgres:
+    image: postgres:13-alpine
+    container_name: ltv_postgres
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=ltv_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ltv_network
+
+  # Mage.ai Orchestration Service
+  mage:
+    image: mageai/mageai:latest
+    container_name: ltv_mage
+    command: mage start ltv_prediction_project
+    ports:
+      - "6789:6789"
+    volumes:
+      - .:/home/src/ltv_prediction_project
+    environment:
+      - MAGE_PROJECT_TYPE=STANDALONE
+      - MAGE_REPO_PATH=/home/src/ltv_prediction_project
+    depends_on:
+      - postgres
+    networks:
+      - ltv_network
+
+# Define a shared network for services to communicate
+networks:
+  ltv_network:
+    driver: bridge
+
+# Define a persistent volume for PostgreSQL data
+volumes:
+  postgres_data:

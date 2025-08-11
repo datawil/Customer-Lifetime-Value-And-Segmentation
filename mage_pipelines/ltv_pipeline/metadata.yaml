@@ -1,0 +1,50 @@
+# This file defines the structure and dependencies of the Mage pipeline.
+# It tells Mage which blocks to run and in what order.
+
+# A unique identifier for the pipeline
+uuid: ltv_pipeline
+
+# Name of the pipeline
+name: LTV Prediction and Segmentation Pipeline
+
+# Type of pipeline (standard is for batch processing)
+type: python
+
+# List of blocks in the pipeline
+blocks:
+  # First block: The data loader
+  - uuid: load_raw_data
+    name: Load Raw Data
+    type: data_loader
+    status: executed
+    # Defines the Python script for this block
+    configuration:
+      file_source:
+        path: mage_pipelines/ltv_pipeline/data_loaders/load_raw_data.py
+
+  # Second block: The dbt transformer
+  - uuid: run_dbt_models
+    name: Run dbt Models
+    type: transformer
+    status: executed
+    # Defines the Python script for this block
+    configuration:
+      file_source:
+        path: mage_pipelines/ltv_pipeline/transformers/run_dbt_models.py
+    # This section defines the dependencies.
+    # This block will only run AFTER load_raw_data is successful.
+    upstream_blocks:
+      - load_raw_data
+
+  # Third block: The custom ML training block
+  - uuid: train_predict
+    name: Train and Predict
+    type: custom
+    status: executed
+    # Defines the Python script for this block
+    configuration:
+      file_source:
+        path: mage_pipelines/ltv_pipeline/custom/train_predict.py
+    # This block will only run AFTER run_dbt_models is successful.
+    upstream_blocks:
+      - run_dbt_models
